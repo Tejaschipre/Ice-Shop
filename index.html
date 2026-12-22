@@ -1,0 +1,1068 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ice Cream Billing System</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f6fb;
+  color: #243047;
+  padding: 25px;
+}
+
+.header {
+  max-width: 1200px;
+  margin: 0 auto 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.header h1 {
+  color: #593c8f;
+  font-size: 28px;
+}
+
+.header p {
+  color: #718096;
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.panel {
+  background: white;
+  border-radius: 13px;
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(25,35,55,.06);
+}
+
+.panel h2 {
+  font-size: 19px;
+  margin-bottom: 20px;
+  color: #303b50;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group.full {
+  grid-column: 1/-1;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #526078;
+}
+
+input, select {
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #dce1eb;
+  border-radius: 7px;
+  font-size: 14px;
+  outline: none;
+  background: white;
+  color: #243047;
+}
+
+input:focus, select:focus {
+  border-color: #7252ae;
+}
+
+input[readonly] {
+  background: #f4f1fa;
+  font-weight: 600;
+  color: #593c8f;
+}
+
+.btn {
+  height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: .2s;
+}
+
+.btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #65449d;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #4e337d;
+}
+
+.btn-secondary {
+  background: #edf0f6;
+  color: #3b465b;
+}
+
+.btn-secondary:hover {
+  background: #dfe4ee;
+}
+
+.btn-danger {
+  background: #fff0f0;
+  color: #d43d3d;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.add-button {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 520px;
+}
+
+th {
+  background: #f5f2fa;
+  color: #59427d;
+  padding: 13px 10px;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+td {
+  border-bottom: 1px solid #edf0f5;
+  padding: 13px 10px;
+  font-size: 13px;
+}
+
+.empty-message {
+  text-align: center;
+  color: #9099a9;
+  padding: 25px;
+}
+
+.summary {
+  margin-top: 20px;
+  padding: 20px;
+  background: #f8f6fc;
+  border-radius: 9px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.summary-total {
+  border-top: 1px solid #ddd5eb;
+  padding-top: 15px;
+  margin-top: 15px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #593c8f;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.action-buttons button {
+  flex: 1;
+}
+
+.status-message {
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 15px;
+  color: #647084;
+  overflow-wrap: anywhere;
+}
+
+.status-message.success {
+  color: #16834a;
+}
+
+.status-message.error {
+  color: #d43d3d;
+}
+
+.status-message.warning {
+  color: #a66a00;
+}
+
+/* Invoice */
+
+#invoice {
+  display: none;
+}
+
+.invoice-header {
+  text-align: center;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #333;
+}
+
+.invoice-header h1 {
+  font-size: 27px;
+  margin-bottom: 7px;
+}
+
+.invoice-header p {
+  font-size: 13px;
+  color: #555;
+}
+
+.invoice-title {
+  text-align: center;
+  margin: 22px 0;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.invoice-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.invoice-info div {
+  padding: 5px 0;
+}
+
+.invoice-table {
+  min-width: 0;
+  margin-top: 10px;
+}
+
+.invoice-table th {
+  background: #eee;
+  color: #111;
+  border: 1px solid #ccc;
+}
+
+.invoice-table td {
+  border: 1px solid #ccc;
+  color: #111;
+}
+
+.invoice-total {
+  text-align: right;
+  font-size: 19px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+.invoice-footer {
+  margin-top: 50px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+@media(max-width:850px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:520px) {
+  body {
+    padding: 14px;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+
+  .header h1 {
+    font-size: 23px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group.full {
+    grid-column: auto;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: white !important;
+    padding: 0 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #invoice, #invoice * {
+    visibility: visible !important;
+  }
+
+  #invoice {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0;
+    color: #111;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div>
+    <h1>🍦 Ice Cream Billing System</h1>
+    <p>Simple billing and sales management</p>
+  </div>
+
+  <button class="btn btn-secondary" onclick="newBill()">
+    + New Bill
+  </button>
+</header>
+
+<main class="container">
+
+  <!-- PRODUCT SECTION -->
+
+  <section class="panel">
+
+    <h2>Add Ice Cream Products</h2>
+
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label for="product">Select Ice Cream</label>
+        <select id="product" onchange="showPrice()">
+          <option value="">Select a product</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Price (₹)</label>
+        <input type="text" id="price" readonly placeholder="₹0.00">
+      </div>
+
+      <div class="form-group">
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" min="1" step="1" value="1">
+      </div>
+
+    </div>
+
+    <button class="btn btn-primary add-button" onclick="addItem()">
+      Add to Bill
+    </button>
+
+    <h2 style="margin-top:30px;">Bill Items</h2>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Amount</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="billItems">
+          <tr>
+            <td colspan="5" class="empty-message">
+              No products added yet
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- BILL DETAILS SECTION -->
+
+  <section class="panel">
+
+    <h2>Bill Details</h2>
+
+    <div class="form-group">
+      <label for="customer">Customer Name</label>
+      <input type="text" id="customer"
+        placeholder="Enter customer name">
+    </div>
+
+    <div class="form-group">
+      <label for="paymentMethod">Payment Method</label>
+      <select id="paymentMethod">
+        <option value="Cash">Cash</option>
+        <option value="UPI">UPI</option>
+        <option value="Card">Card</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="summary">
+
+      <div class="summary-row">
+        <span>Bill Number</span>
+        <strong id="billNumber"></strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Date</span>
+        <strong id="billDate"></strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Total Items</span>
+        <strong id="totalItems">0</strong>
+      </div>
+
+      <div class="summary-row summary-total">
+        <span>Total Amount</span>
+        <span id="totalAmount">₹0.00</span>
+      </div>
+
+    </div>
+
+    <div class="action-buttons">
+
+      <button class="btn btn-primary" id="generateButton"
+        onclick="generateAndPrintBill()">
+        Generate & Print Bill
+      </button>
+
+      <button class="btn btn-secondary" onclick="newBill()">
+        Clear
+      </button>
+
+    </div>
+
+    <p class="status-message" id="statusMessage">
+      Add products to create a bill.
+    </p>
+
+  </section>
+
+</main>
+
+<!-- PRINTABLE INVOICE -->
+
+<section id="invoice">
+
+  <div class="invoice-header">
+    <h1>🍦 ICE CREAM PARLOUR</h1>
+    <p>Thank you for visiting us!</p>
+  </div>
+
+  <div class="invoice-title">Sales Invoice</div>
+
+  <div class="invoice-info">
+
+    <div>
+      <strong>Bill Number:</strong>
+      <span id="printBillNo"></span>
+    </div>
+
+    <div>
+      <strong>Date:</strong>
+      <span id="printDate"></span>
+    </div>
+
+    <div>
+      <strong>Customer:</strong>
+      <span id="printCustomer"></span>
+    </div>
+
+    <div>
+      <strong>Payment:</strong>
+      <span id="printPayment"></span>
+    </div>
+
+  </div>
+
+  <table class="invoice-table">
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+
+    <tbody id="printItems"></tbody>
+  </table>
+
+  <div class="invoice-total">
+    Total Amount: <span id="printTotal">₹0.00</span>
+  </div>
+
+  <div class="invoice-footer">
+    <span>Thank you! Visit Again.</span>
+    <span>Authorized Signature</span>
+  </div>
+
+</section>
+
+<script>
+
+// ==========================================
+// 1. GOOGLE SHEETS CONFIGURATION
+// ==========================================
+
+const GOOGLE_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbxfMM863Tf7Wkv0vwVXlZ-OTf7NQZ98TCwRgIW3EX18N611PAXEdJaFW3P2lOEybPA/exec";
+
+
+// ==========================================
+// 2. PRODUCTS
+// ==========================================
+
+const products = [
+  { id: 1, name: "Vanilla Ice Cream Cup", price: 30 },
+  { id: 2, name: "Chocolate Ice Cream Cup", price: 40 },
+  { id: 3, name: "Strawberry Ice Cream Cup", price: 40 },
+  { id: 4, name: "Butterscotch Ice Cream Cup", price: 45 },
+  { id: 5, name: "Mango Ice Cream Cup", price: 40 },
+  { id: 6, name: "Black Currant Ice Cream", price: 50 },
+  { id: 7, name: "Belgian Chocolate Ice Cream", price: 60 },
+  { id: 8, name: "Cookies & Cream Ice Cream", price: 60 },
+  { id: 9, name: "Pista Ice Cream", price: 50 },
+  { id: 10, name: "Kulfi", price: 25 },
+  { id: 11, name: "Vanilla Family Pack 500ml", price: 160 },
+  { id: 12, name: "Chocolate Family Pack 500ml", price: 190 },
+  { id: 13, name: "Butterscotch Family Pack 500ml", price: 180 },
+  { id: 14, name: "Mixed Ice Cream Party Pack 1L", price: 320 },
+  { id: 15, name: "Ice Cream Cone", price: 35 }
+];
+
+
+// ==========================================
+// 3. APPLICATION VARIABLES
+// ==========================================
+
+let cart = [];
+
+let billNo = Number(localStorage.getItem("iceCreamBillNo")) || 1001;
+
+let billGenerated = false;
+let isGenerating = false;
+
+const formatMoney = amount =>
+  "₹" + Number(amount).toFixed(2);
+
+function setStatus(message, type = "") {
+  const status = document.getElementById("statusMessage");
+
+  status.textContent = message;
+  status.className = "status-message " + type;
+}
+
+
+// ==========================================
+// 4. LOAD PRODUCTS
+// ==========================================
+
+function loadProducts() {
+  const select = document.getElementById("product");
+
+  products.forEach(product => {
+    const option = document.createElement("option");
+
+    option.value = product.id;
+    option.textContent = product.name;
+
+    select.appendChild(option);
+  });
+
+  updateBillDate();
+  renderCart();
+}
+
+function updateBillDate() {
+  document.getElementById("billDate").textContent =
+    new Date().toLocaleDateString("en-IN");
+}
+
+
+// ==========================================
+// 5. SHOW PRODUCT PRICE
+// ==========================================
+
+function showPrice() {
+  const productId = Number(
+    document.getElementById("product").value
+  );
+
+  const selectedProduct = products.find(
+    item => item.id === productId
+  );
+
+  document.getElementById("price").value =
+    selectedProduct ? formatMoney(selectedProduct.price) : "";
+}
+
+
+// ==========================================
+// 6. ADD PRODUCT
+// ==========================================
+
+function addItem() {
+  if (billGenerated || isGenerating) {
+    alert("Please start a new bill.");
+    return;
+  }
+
+  const productId = Number(
+    document.getElementById("product").value
+  );
+
+  const quantity = Number(
+    document.getElementById("quantity").value
+  );
+
+  const selectedProduct = products.find(
+    item => item.id === productId
+  );
+
+  if (!selectedProduct) {
+    alert("Please select a product.");
+    return;
+  }
+
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    alert("Enter a valid quantity.");
+    return;
+  }
+
+  const existingItem = cart.find(
+    item => item.id === productId
+  );
+
+  if (existingItem) {
+    existingItem.quantity += quantity;
+  } else {
+    cart.push({
+      id: selectedProduct.id,
+      name: selectedProduct.name,
+      price: selectedProduct.price,
+      quantity
+    });
+  }
+
+  document.getElementById("product").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("quantity").value = 1;
+
+  renderCart();
+}
+
+
+// ==========================================
+// 7. REMOVE PRODUCT
+// ==========================================
+
+function removeItem(productId) {
+  if (billGenerated || isGenerating) return;
+
+  cart = cart.filter(item => item.id !== productId);
+
+  renderCart();
+}
+
+
+// ==========================================
+// 8. CALCULATE TOTAL
+// ==========================================
+
+function calculateTotal() {
+  return cart.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
+}
+
+
+// ==========================================
+// 9. RENDER CART
+// ==========================================
+
+function renderCart() {
+  const tbody = document.getElementById("billItems");
+
+  tbody.replaceChildren();
+
+  if (cart.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 5;
+    cell.className = "empty-message";
+    cell.textContent = "No products added yet";
+
+    row.appendChild(cell);
+    tbody.appendChild(row);
+  } else {
+    cart.forEach(item => {
+      const row = document.createElement("tr");
+
+      const values = [
+        item.name,
+        formatMoney(item.price),
+        item.quantity,
+        formatMoney(item.price * item.quantity)
+      ];
+
+      values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      const actionCell = document.createElement("td");
+      const removeButton = document.createElement("button");
+
+      removeButton.className = "btn btn-danger";
+      removeButton.textContent = "Remove";
+      removeButton.disabled = billGenerated || isGenerating;
+
+      removeButton.addEventListener("click", () => {
+        removeItem(item.id);
+      });
+
+      actionCell.appendChild(removeButton);
+      row.appendChild(actionCell);
+
+      tbody.appendChild(row);
+    });
+  }
+
+  const totalQuantity = cart.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+
+  document.getElementById("totalItems").textContent =
+    totalQuantity;
+
+  document.getElementById("totalAmount").textContent =
+    formatMoney(calculateTotal());
+
+  document.getElementById("billNumber").textContent = billNo;
+}
+
+
+// ==========================================
+// 10. SAVE TO GOOGLE SHEETS
+// ==========================================
+
+async function saveToGoogleSheets(billData) {
+  const response = await fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(billData)
+  });
+
+  if (!response.ok) {
+    throw new Error("Server returned " + response.status);
+  }
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.message || "Google Sheets save failed.");
+  }
+
+  return "saved";
+}
+
+
+// ==========================================
+// 11. PREPARE PRINT INVOICE
+// ==========================================
+
+function prepareInvoice(billData) {
+  document.getElementById("printBillNo").textContent =
+    billData.billNumber;
+
+  document.getElementById("printDate").textContent =
+    new Date(billData.date).toLocaleString("en-IN");
+
+  document.getElementById("printCustomer").textContent =
+    billData.customer;
+
+  document.getElementById("printPayment").textContent =
+    billData.paymentMethod;
+
+  document.getElementById("printTotal").textContent =
+    formatMoney(billData.total);
+
+  const printItems = document.getElementById("printItems");
+
+  printItems.replaceChildren();
+
+  billData.items.forEach((item, index) => {
+    const row = document.createElement("tr");
+
+    const values = [
+      index + 1,
+      item.name,
+      formatMoney(item.price),
+      item.quantity,
+      formatMoney(item.amount)
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    printItems.appendChild(row);
+  });
+}
+
+
+// ==========================================
+// 12. GENERATE AND PRINT BILL
+// ==========================================
+
+async function generateAndPrintBill() {
+  if (cart.length === 0) {
+    alert("Please add products before generating the bill.");
+    return;
+  }
+
+  if (billGenerated || isGenerating) {
+    alert("This bill is already being processed.");
+    return;
+  }
+
+  isGenerating = true;
+
+  const button = document.getElementById("generateButton");
+
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  const now = new Date();
+
+  const total = calculateTotal();
+
+  const customer =
+    document.getElementById("customer").value.trim() ||
+    "Walk-in Customer";
+
+  const paymentMethod =
+    document.getElementById("paymentMethod").value;
+
+  const billData = {
+    date: now.toISOString(),
+    billNumber: billNo,
+    customer,
+    paymentMethod,
+    items: cart.map(item => ({
+      name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+      amount: item.price * item.quantity
+    })),
+    total
+  };
+
+  // Prepare invoice before printing.
+  prepareInvoice(billData);
+
+  try {
+    setStatus("Sending bill to Google Sheets...");
+
+    const result = await saveToGoogleSheets(billData);
+
+    if (result === "saved") {
+      setStatus(
+        "Bill saved successfully to Google Sheets.",
+        "success"
+      );
+    } else {
+      setStatus(
+        "Request submitted to Google Sheets. " +
+        "The browser cannot verify row insertion. " +
+        "Check the Sales sheet before assuming it was saved.",
+        "warning"
+      );
+    }
+
+    billGenerated = true;
+
+    button.textContent = "Bill Generated";
+
+    window.print();
+
+    billNo++;
+
+    localStorage.setItem("iceCreamBillNo", billNo);
+
+  } catch (error) {
+    console.error("Google Sheets error:", error);
+
+    const shouldPrint = confirm(
+      "Unable to confirm Google Sheets submission.\n\n" +
+      "Error: " + error.message +
+      "\n\nDo you still want to print this bill?"
+    );
+
+    if (shouldPrint) {
+      billGenerated = true;
+
+      button.textContent = "Bill Generated";
+
+      setStatus(
+        "Bill printed without confirmed Google Sheets saving.",
+        "warning"
+      );
+
+      window.print();
+
+      billNo++;
+
+      localStorage.setItem("iceCreamBillNo", billNo);
+
+    } else {
+      setStatus(
+        "Bill not printed. You can try again.",
+        "error"
+      );
+    }
+
+  } finally {
+    isGenerating = false;
+
+    if (!billGenerated) {
+      button.disabled = false;
+      button.textContent = "Generate & Print Bill";
+    }
+  }
+}
+
+
+// ==========================================
+// 13. NEW BILL
+// ==========================================
+
+function newBill() {
+  if (isGenerating) {
+    alert("Please wait until the current bill is processed.");
+    return;
+  }
+
+  if (cart.length > 0 && !billGenerated) {
+    const confirmClear = confirm(
+      "Clear the current bill and start a new one?"
+    );
+
+    if (!confirmClear) return;
+  }
+
+  cart = [];
+  billGenerated = false;
+
+  document.getElementById("customer").value = "";
+  document.getElementById("product").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("quantity").value = 1;
+  document.getElementById("paymentMethod").value = "Cash";
+
+  document.getElementById("generateButton").disabled = false;
+  document.getElementById("generateButton").textContent =
+    "Generate & Print Bill";
+
+  document.getElementById("printItems").replaceChildren();
+
+  setStatus("New bill started. Add ice cream products.");
+
+  updateBillDate();
+  renderCart();
+}
+
+
+// ==========================================
+// 14. START APPLICATION
+// ==========================================
+
+loadProducts();
+
+</script>
+
+</body>
+</html>
